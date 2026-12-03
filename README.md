@@ -10,9 +10,9 @@ Shells that outlive your connection. Persistent remote shells over plain OpenSSH
 
 <br />
 
-**[Download TERYON 0.24.0](https://github.com/zyvorai/teryon/releases/tag/v0.24.0)** &nbsp;·&nbsp; [Website](https://zyvorai.github.io/teryon/) &nbsp;·&nbsp; [Get started](#start-in-one-command) &nbsp;·&nbsp; [Features](docs/FEATURES.md) &nbsp;·&nbsp; [Client overview (PDF)](docs/TERYON-Client-Overview.pdf)
+**[Download TERYON 0.25.0](https://github.com/zyvorai/teryon/releases/tag/v0.25.0)** &nbsp;·&nbsp; [Website](https://zyvorai.github.io/teryon/) &nbsp;·&nbsp; [Get started](#start-in-one-command) &nbsp;·&nbsp; [Features](docs/FEATURES.md) &nbsp;·&nbsp; [Client overview (PDF)](docs/TERYON-Client-Overview.pdf)
 
-`TERYON-0.24.0.dmg` · macOS and Linux · notarized DMG · Zyvor Production Licence v2.0
+`TERYON-0.25.0.dmg` · macOS and Linux · notarized DMG · Zyvor Production Licence v2.0
 
 [![Checks](https://github.com/zyvorai/teryon/actions/workflows/ci.yml/badge.svg)](https://github.com/zyvorai/teryon/actions/workflows/ci.yml)
 [![License: Zyvor Production Licence v2.0](https://img.shields.io/badge/License-Zyvor_Production_Licence_v2.0-1d1d1f.svg)](LICENSE)
@@ -65,7 +65,7 @@ teryon setup      # guided first run: tools, SSH hosts, reachability, theme
 
 ## Download
 
-The notarized `TERYON-<version>.dmg` (macOS; Developer ID signed and notarized by Apple) and `tar.gz` archives (macOS arm64, Linux x86_64) are on the [releases page](https://github.com/zyvorai/teryon/releases). Some earlier releases also carry a `.pkg`; 0.24.0 does not. Checksums are in the `SHA256SUMS-*` files next to them.
+The notarized `TERYON-<version>.dmg` (macOS; Developer ID signed and notarized by Apple) is on the [releases page](https://github.com/zyvorai/teryon/releases), with its checksum in the `SHA256SUMS-*` file next to it. The 0.25.0 release has no `tar.gz` or `.pkg`; on Linux, build from source (below).
 
 ## Build and try locally
 
