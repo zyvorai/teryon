@@ -33,6 +33,14 @@ codesign --force --options runtime --timestamp --sign "$APP_ID" "$app/Contents/M
 codesign --force --options runtime --timestamp --sign "$APP_ID" "$app"
 codesign --verify --strict --verbose=2 "$app"
 
+# Notarize and staple the .app itself before it is copied anywhere, so a first launch works offline.
+appzip=$(mktemp -d)
+ditto -c -k --keepParent "$app" "$appzip/TERYON.zip"
+xcrun notarytool submit "$appzip/TERYON.zip" --keychain-profile "$PROFILE" ${NOTARY_KEYCHAIN:+--keychain "$NOTARY_KEYCHAIN"} --wait
+rm -rf "$appzip"
+xcrun stapler staple "$app"
+xcrun stapler validate "$app"
+
 # DMG: the app plus an Applications link.
 stage=$(mktemp -d)
 cp -R "$app" "$stage/"
