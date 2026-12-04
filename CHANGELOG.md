@@ -1,4 +1,9 @@
 
+## Unreleased — workspace open elsewhere
+
+* macOS release builds notarize and staple the app before it goes into the DMG, so a first launch works offline.
+* The desktop app no longer says "Can't reach" a host, or suggests reinstalling TERYON there, when another window or client controls the workspace. It says so and offers **Take control**.
+
 ## Unreleased — history stats, recording tools
 
 * `teryon hist stats` (most-used commands, success rate, busiest hours and weekdays, `--json`) and `teryon hist prune` (`--older-than`, `--dedupe`, `--dry-run`); MCP tool `history_stats` (command names only).

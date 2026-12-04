@@ -67,6 +67,9 @@ use style::*;
 use term::Scrollback;
 use triggers::{CompiledTrigger, Span};
 
+/// The daemon's words when another client holds the controller seat.
+const CONTROLLER_REFUSAL: &str = "already has a controller";
+
 struct Pane {
     info: PaneView,
     parser: vt100::Parser,
@@ -774,6 +777,8 @@ impl Desktop {
                 }
                 Update::Offline(s) => {
                     self.online = false;
+                    // A refused seat also arrives as Offline; any other failure means the host itself is the problem.
+                    self.controlled_elsewhere = s.contains(CONTROLLER_REFUSAL);
                     self.link.failed(&s, &self.host);
                     self.notice = s;
                 }
@@ -2624,6 +2629,33 @@ mod tests {
                 assert!(!output.shapes.is_empty());
             }
         }
+    }
+    #[test]
+    fn a_refused_controller_seat_is_not_reported_as_an_unreachable_host() {
+        let (tx, _rx) = mpsc::sync_channel(64);
+        let (utx, urx) = mpsc::sync_channel(32);
+        let mut app = Desktop::new(
+            "local".into(),
+            "default".into(),
+            false,
+            Theme::load("tokyo-night").unwrap(),
+            tx,
+            urx,
+        );
+        let refusal =
+            "server: workspace already has a controller; use --readonly or detach the other client";
+        utx.send(Update::Controlled(refusal.into())).unwrap();
+        utx.send(Update::Offline(refusal.into())).unwrap();
+        app.updates();
+        assert!(app.controlled_elsewhere && !app.online);
+        assert_eq!(app.offline_title(), "local / default is open elsewhere");
+        let ctx = egui::Context::default();
+        let output = ctx.run(egui::RawInput::default(), |ctx| app.frame(ctx));
+        assert!(!output.shapes.is_empty());
+        utx.send(Update::Offline("connection refused".into()))
+            .unwrap();
+        app.updates();
+        assert_eq!(app.offline_title(), "Can't reach local");
     }
     #[test]
     fn native_ui_renders_every_layout_with_several_panes() {

@@ -15,6 +15,7 @@ import http.server
 import json
 import os
 from pathlib import Path
+import platform
 import pty
 import select
 import shutil
@@ -242,7 +243,8 @@ def main():
     binary = str(Path(args.binary).resolve())
     passed = []
     with tempfile.TemporaryDirectory(prefix="teryon-e2e-") as temp:
-        root = Path(temp)
+        # The fixture confines SFTP to resolved paths; macOS reaches TMPDIR through the /var -> /private/var symlink.
+        root = Path(temp).resolve()
         fixture = Fixture(root)
         local_home = root / "client"
         local_home.mkdir()
@@ -262,7 +264,9 @@ def main():
             assert "Deployment verified" in run("deploy", "fixture", "--binary", binary)
             success("OpenSSH/SFTP deployment and remote doctor")
             info = run("doctor", "fixture")
-            assert '"os": "linux"' in info
+            # The fixture runs the remote side on this machine, so doctor must report this platform (Rust's OS name).
+            expected_os = {"Linux": "linux", "Darwin": "macos"}[platform.system()]
+            assert f'"os": "{expected_os}"' in info, info
             run("exec", "fixture", "-w", "jobs", "--wait", "--", "/bin/sh", "-c", "printf 'SSH_TASK_OK\\n'; exit 7", code=7)
             assert "SSH_TASK_OK" in run("capture", "fixture", "-w", "jobs", "--pane", "2")
             success("Remote task execution, captured output and exit status")

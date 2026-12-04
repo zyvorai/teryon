@@ -104,6 +104,14 @@ impl Desktop {
             .unwrap_or_default();
         self.open_entries = open_catalog(&recent::load(), &hosts);
     }
+    /// Heading for a workspace that could not be attached.
+    pub(super) fn offline_title(&self) -> String {
+        if self.controlled_elsewhere {
+            format!("{} / {} is open elsewhere", self.host, self.workspace)
+        } else {
+            format!("Can't reach {}", self.host)
+        }
+    }
     /// Shown while the workspace has no panes: what is happening and what to do about it.
     pub(super) fn welcome_ui(&mut self, ui: &mut egui::Ui) {
         let t = self.theme.clone();
@@ -121,8 +129,8 @@ impl Desktop {
                     &ctx,
                     if self.online {
                         format!("Starting {} / {}…", self.host, self.workspace)
-                    } else if stalled {
-                        format!("Can't reach {}", self.host)
+                    } else if stalled || self.controlled_elsewhere {
+                        self.offline_title()
                     } else {
                         format!("Connecting to {} / {}…", self.host, self.workspace)
                     },
@@ -131,7 +139,18 @@ impl Desktop {
                 )
                 .color(color(t.foreground)),
             );
-            if stalled && !self.online {
+            if self.controlled_elsewhere && !self.online {
+                ui.add_space(4.);
+                ui.label(
+                    RichText::new("Another TERYON window or client controls this workspace.")
+                        .size(12.)
+                        .color(color(t.warning)),
+                );
+                ui.add_space(8.);
+                if !self.readonly && ui.button("Take control").clicked() {
+                    self.run_action(ActionKind::TakeControl);
+                }
+            } else if stalled && !self.online {
                 ui.add_space(4.);
                 ui.label(
                     RichText::new(&self.notice)
