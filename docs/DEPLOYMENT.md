@@ -80,4 +80,6 @@ scripts/release-macos.sh   # env: MACORA_SIGN_IDENTITY, DEVELOPER_ID_INSTALLER, 
 gh release upload vX.Y.Z dist/TERYON-X.Y.Z.dmg dist/TERYON-X.Y.Z.pkg dist/SHA256SUMS-macos-X.Y.Z
 ```
 
+The script first notarizes `TERYON.app` itself and staples and validates its ticket, then builds the packages from it, so a first launch works offline. This is one extra notary submission per release. The helper apps nested inside it are not stapled individually.
+
 `pkgbuild --sign` needs a GUI login session; over plain ssh run the script from Terminal.app, or set `SKIP_PKG=1` to build, sign, notarize and staple only the `.dmg` (`DEVELOPER_ID_INSTALLER` is then not needed; upload just the `.dmg` and its checksum file).
