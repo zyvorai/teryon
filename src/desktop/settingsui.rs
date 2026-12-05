@@ -376,7 +376,7 @@ impl Desktop {
                 ui.horizontal(|ui| {
                     ui.label(RichText::new("Settings").size(20.).strong());
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if ui.button("✕").clicked() {
+                        if ui.button("×").clicked() {
                             close = true;
                         }
                         ui.add(
@@ -411,71 +411,69 @@ impl Desktop {
                     });
                     ui.add_space(8.);
                 }
-                egui::ScrollArea::vertical()
-                    .max_height(list_h)
-                    .show(ui, |ui| {
-                        let rows: Vec<&'static Setting> = if query.is_empty() {
-                            SECTIONS[self.settings_win.section.min(SECTIONS.len() - 1)]
-                                .1
-                                .iter()
-                                .collect()
-                        } else {
-                            SECTIONS
-                                .iter()
-                                .flat_map(|(_, list)| list.iter())
-                                .filter(|st| {
-                                    st.label.to_lowercase().contains(&query)
-                                        || st.help.to_lowercase().contains(&query)
-                                        || st.key.contains(&query)
-                                })
-                                .collect()
-                        };
-                        egui::Grid::new("settings-grid")
-                            .num_columns(3)
-                            .spacing([14., 14.])
-                            .min_col_width(0.)
-                            .show(ui, |ui| {
-                                for st in rows {
-                                    let Some(current) = get(&self.cfg, st.key) else {
-                                        continue;
-                                    };
-                                    ui.vertical(|ui| {
-                                        ui.set_min_width(width * 0.46);
-                                        ui.horizontal(|ui| {
-                                            ui.label(RichText::new(st.label).size(14.));
-                                            if st.restart {
-                                                ui.label(
-                                                    RichText::new("restart")
-                                                        .size(10.)
-                                                        .color(color(t.warning)),
-                                                );
-                                            }
-                                        });
-                                        ui.label(
-                                            RichText::new(st.help).size(11.).color(color(t.muted)),
-                                        );
+                dialog_list(list_h).show(ui, |ui| {
+                    let rows: Vec<&'static Setting> = if query.is_empty() {
+                        SECTIONS[self.settings_win.section.min(SECTIONS.len() - 1)]
+                            .1
+                            .iter()
+                            .collect()
+                    } else {
+                        SECTIONS
+                            .iter()
+                            .flat_map(|(_, list)| list.iter())
+                            .filter(|st| {
+                                st.label.to_lowercase().contains(&query)
+                                    || st.help.to_lowercase().contains(&query)
+                                    || st.key.contains(&query)
+                            })
+                            .collect()
+                    };
+                    egui::Grid::new("settings-grid")
+                        .num_columns(3)
+                        .spacing([14., 14.])
+                        .min_col_width(0.)
+                        .show(ui, |ui| {
+                            for st in rows {
+                                let Some(current) = get(&self.cfg, st.key) else {
+                                    continue;
+                                };
+                                ui.vertical(|ui| {
+                                    ui.set_min_width(width * 0.46);
+                                    ui.horizontal(|ui| {
+                                        ui.label(RichText::new(st.label).size(14.));
+                                        if st.restart {
+                                            ui.label(
+                                                RichText::new("restart")
+                                                    .size(10.)
+                                                    .color(color(t.warning)),
+                                            );
+                                        }
                                     });
-                                    if let Some(e) = control(ui, st, &current, &t) {
-                                        edit = Some(e);
-                                    }
-                                    if get(&defaults, st.key).is_some_and(|d| d != current)
-                                        && ui
-                                            .small_button("↺")
-                                            .on_hover_text("Back to the default")
-                                            .clicked()
-                                    {
-                                        reset = Some(st.key);
-                                    }
-                                    ui.end_row();
+                                    ui.label(
+                                        RichText::new(st.help).size(11.).color(color(t.muted)),
+                                    );
+                                });
+                                if let Some(e) = control(ui, st, &current, &t) {
+                                    edit = Some(e);
                                 }
-                            });
-                    });
+                                if get(&defaults, st.key).is_some_and(|d| d != current)
+                                    && ui
+                                        .small_button("↺")
+                                        .on_hover_text("Back to the default")
+                                        .clicked()
+                                {
+                                    reset = Some(st.key);
+                                }
+                                ui.end_row();
+                            }
+                        });
+                });
                 ui.add_space(10.);
                 ui.horizontal(|ui| {
                     if ui.button("🎨 Theme…").clicked() {
                         next = Some("theme");
                     }
-                    if ui.button("𝐀 Font…").clicked() {
+                    if ui.button("Aa Font…").clicked() {
                         next = Some("font");
                     }
                     if ui.button("⌨ Shortcuts…").clicked() {
@@ -683,7 +681,7 @@ impl Desktop {
                 ui.horizontal(|ui| {
                     ui.label(RichText::new("Window look").size(16.).strong());
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if ui.button("✕").clicked() {
+                        if ui.button("×").clicked() {
                             close = true;
                         }
                     });

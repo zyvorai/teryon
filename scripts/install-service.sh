@@ -7,6 +7,16 @@ set -eu
 binary=${1:-"$HOME/.local/bin/teryon"}
 test -x "$binary" || { echo "Pass an absolute installed teryon path" >&2; exit 1; }
 case "$binary" in /*) ;; *) echo "Binary path must be absolute" >&2; exit 1;; esac
+case "$(uname -s)" in
+  Darwin) unit="$HOME/Library/LaunchAgents/dev.zyvor.teryon.plist";;
+  Linux) unit="$HOME/.config/systemd/user/teryon.service";;
+  *) echo "Only macOS and Linux user services are supported" >&2; exit 1;;
+esac
+# Say so before stopping anything, rather than failing half way.
+if [ -e "$unit" ]; then
+  echo "$unit already exists; remove the old service first (README, Uninstall)" >&2
+  exit 1
+fi
 "$binary" stop local
 case "$(uname -s)" in
   Darwin)

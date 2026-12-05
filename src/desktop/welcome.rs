@@ -208,7 +208,7 @@ impl Desktop {
                     ui.add_space((ui.available_width() / 2. - 150.).max(0.));
                     for (label, kind) in [
                         ("🎨  Theme", ActionKind::ThemePicker),
-                        ("𝐀  Font", ActionKind::FontPicker),
+                        ("Aa  Font", ActionKind::FontPicker),
                         ("⚙  Settings", ActionKind::Settings),
                     ] {
                         let b = egui::Button::new(RichText::new(label).size(13.))

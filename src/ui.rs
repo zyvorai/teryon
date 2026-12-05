@@ -443,6 +443,11 @@ pub(crate) fn worker(
                                         }) {
                                             Ok(_) => {
                                                 seat_lost = false;
+                                                // Taking the seat restarts the daemon's input
+                                                // numbering; keep ours in step with it.
+                                                if !readonly {
+                                                    seq = 0;
+                                                }
                                                 let _ = tx.send(Update::Message(
                                                     "You have control of this workspace".into(),
                                                 ));
@@ -1569,6 +1574,116 @@ pub fn run(
 
 #[cfg(test)]
 mod tests {
+    /// Taking control back on a live connection must leave typing working. The check runs in a child
+    /// of this test binary, so the runtime directory it needs never leaks into other tests.
+    #[test]
+    fn typing_still_works_after_control_is_taken_back() {
+        const NAME: &str = "ui::tests::typing_still_works_after_control_is_taken_back";
+        if std::env::var_os("TERYON_TAKEOVER_CHILD").is_some() {
+            take_control_back_and_type();
+            return;
+        }
+        let dir = tempfile::Builder::new()
+            .prefix("zt-")
+            .tempdir_in("/tmp")
+            .unwrap();
+        let out = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([NAME, "--exact", "--nocapture"])
+            .env("TERYON_TAKEOVER_CHILD", "1")
+            .env("TERYON_RUNTIME_DIR", dir.path())
+            .env("HOME", dir.path())
+            .env("SHELL", "/bin/sh")
+            .env("PS1", "$ ")
+            .env_remove("ENV")
+            .output()
+            .unwrap();
+        assert!(
+            out.status.success(),
+            "{}{}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        );
+    }
+
+    fn take_control_back_and_type() {
+        thread::spawn(crate::daemon::run);
+        let deadline = Instant::now() + Duration::from_secs(20);
+        while crate::ipc::connect().is_err() {
+            assert!(Instant::now() < deadline, "daemon did not start");
+            thread::sleep(Duration::from_millis(20));
+        }
+        let start = || {
+            let (tx, commands) = mpsc::sync_channel(64);
+            let (updates, rx) = mpsc::sync_channel(1024);
+            let target = Target::new("local".into(), None).unwrap();
+            thread::spawn(move || {
+                worker(
+                    target,
+                    "seat".into(),
+                    false,
+                    Some("/tmp".into()),
+                    commands,
+                    updates,
+                    (24, 80),
+                )
+            });
+            (tx, rx)
+        };
+        // Wait for an update `want` accepts, draining the rest.
+        let until = |rx: &Receiver<Update>, what: &str, want: &dyn Fn(&Update) -> bool| {
+            let deadline = Instant::now() + Duration::from_secs(20);
+            loop {
+                let left = deadline.saturating_duration_since(Instant::now());
+                match rx.recv_timeout(left) {
+                    Ok(u) if want(&u) => return,
+                    Ok(_) => {}
+                    Err(_) => panic!("timed out waiting for {what}"),
+                }
+            }
+        };
+        let shows = |text: &'static str| {
+            move |u: &Update| {
+                matches!(u, Update::State(panes) if panes.iter().any(|p| {
+                    p.screen.as_deref().is_some_and(|s| String::from_utf8_lossy(s).contains(text))
+                }))
+            }
+        };
+        let took =
+            |u: &Update| matches!(u, Update::Message(m) if m.starts_with("You have control"));
+
+        let (first, first_rx) = start();
+        until(&first_rx, "attach", &|u| matches!(u, Update::Online));
+        first.send(input(1, b"echo one-$((1+1))\r")).unwrap();
+        until(&first_rx, "first typing", &shows("one-2"));
+
+        let (second, second_rx) = start();
+        until(&second_rx, "refusal", &|u| {
+            matches!(u, Update::Controlled(_))
+        });
+        second.send(Command::Takeover).unwrap();
+        until(&second_rx, "second attach", &|u| {
+            matches!(u, Update::Online)
+        });
+        second.send(input(1, b"echo two-$((1+1))\r")).unwrap();
+        until(&second_rx, "second typing", &shows("two-2"));
+
+        first.send(Command::Takeover).unwrap();
+        until(&first_rx, "first takes back", &took);
+        first.send(input(1, b"echo three-$((1+2))\r")).unwrap();
+        until(&first_rx, "typing after taking back", &shows("three-3"));
+
+        second.send(Command::Takeover).unwrap();
+        until(&second_rx, "second takes back", &took);
+        second.send(input(1, b"echo four-$((2+2))\r")).unwrap();
+        until(
+            &second_rx,
+            "typing after taking back again",
+            &shows("four-4"),
+        );
+        let _ = second.send(Command::Discard);
+        until(&second_rx, "cleanup", &|u| matches!(u, Update::Discarded));
+    }
+
     fn input(pane: u64, bytes: &[u8]) -> Command {
         Command::Input {
             pane,

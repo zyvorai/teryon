@@ -4,6 +4,14 @@
 //! Colors, fonts and the macOS-style widget chrome.
 use super::*;
 
+/// The scrolling list of a dialog, up to `height` tall. The dialogs ask for a window of no fixed
+/// height, so without a minimum egui shrinks the list to its own floor of one or two rows.
+pub(super) fn dialog_list(height: f32) -> egui::ScrollArea {
+    egui::ScrollArea::vertical()
+        .max_height(height)
+        .min_scrolled_height(height)
+}
+
 pub(super) fn color(c: ratatui::style::Color) -> Color32 {
     match c {
         ratatui::style::Color::Rgb(r, g, b) => Color32::from_rgb(r, g, b),
