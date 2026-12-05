@@ -10,6 +10,13 @@ pub(super) const TAB_STRIP_HEIGHT: f32 = 28.;
 /// Space kept free for the macOS window buttons when the title bar is merged into the bar.
 const TRAFFIC_LIGHTS: f32 = 78.;
 const TOAST_SECONDS: f32 = 4.;
+const TOAST_WIDTH: f32 = 360.;
+
+/// The overlay remembers the size of the previous message, so give each one its own wrap width;
+/// otherwise a long message after a short one is squeezed into a narrow column.
+fn toast_width(ui: &mut egui::Ui) {
+    ui.set_max_width(TOAST_WIDTH.min(ui.ctx().screen_rect().width() - 48.));
+}
 
 impl Desktop {
     /// Turn changes of `notice` into toasts (the notice itself stays as the latest message).
@@ -43,6 +50,7 @@ impl Desktop {
                     .corner_radius(egui::CornerRadius::same(8))
                     .inner_margin(egui::Margin::symmetric(10, 6))
                     .show(ui, |ui| {
+                        toast_width(ui);
                         ui.label(
                             RichText::new(text)
                                 .size(12.)
@@ -656,5 +664,62 @@ mod health_tests {
             health_labels(&s),
             ("1.50".into(), None, Some("throttled 80%".into()))
         );
+    }
+}
+
+#[cfg(test)]
+mod dialog_tests {
+    use super::*;
+
+    fn input() -> egui::RawInput {
+        egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                Vec2::new(900., 600.),
+            )),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn a_dialog_list_gets_its_height_not_one_row() {
+        let ctx = egui::Context::default();
+        let mut height = 0.;
+        for _ in 0..4 {
+            let _ = ctx.run(input(), |ctx| {
+                egui::Window::new("dialog")
+                    .title_bar(false)
+                    .fixed_size([520., 0.])
+                    .show(ctx, |ui| {
+                        height = super::super::style::dialog_list(300.)
+                            .show(ui, |ui| {
+                                for n in 0..60 {
+                                    ui.label(format!("row {n}"));
+                                }
+                            })
+                            .inner_rect
+                            .height();
+                    });
+            });
+        }
+        assert!(height >= 299., "list is only {height} tall");
+    }
+
+    #[test]
+    fn a_long_toast_after_a_short_one_is_not_squeezed() {
+        let ctx = egui::Context::default();
+        let mut height = 0.;
+        let long = "Another device controls this workspace and this window only watches it";
+        for text in ["ok", "ok", "ok", long, long, long] {
+            let _ = ctx.run(input(), |ctx| {
+                egui::Area::new(egui::Id::new("toast"))
+                    .anchor(egui::Align2::LEFT_BOTTOM, [12., -12.])
+                    .show(ctx, |ui| {
+                        toast_width(ui);
+                        height = ui.label(text).rect.height();
+                    });
+            });
+        }
+        assert!(height < 40., "toast wrapped into a column {height} tall");
     }
 }

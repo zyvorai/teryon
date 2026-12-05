@@ -202,51 +202,46 @@ impl Desktop {
                     }
                 });
                 ui.add_space(12.);
-                egui::ScrollArea::vertical()
-                    .max_height(list_h)
-                    .show(ui, |ui| {
-                        ui.spacing_mut().item_spacing = Vec2::splat(12.);
-                        let gap = 12.;
-                        let card_w =
-                            (ui.available_width() - gap * (cols as f32 - 1.)) / cols as f32;
-                        for chunk in shown.chunks(cols).enumerate().map(|(n, c)| (n, c.to_vec())) {
-                            let (n, chunk) = chunk;
-                            ui.horizontal(|ui| {
-                                for (k, idx) in chunk.iter().enumerate() {
-                                    let row = n * cols + k;
-                                    let it = &self.theme_picker.items[*idx];
-                                    let selected = row == pos;
-                                    let (rect, resp) = ui.allocate_exact_size(
-                                        Vec2::new(card_w, 142.),
-                                        Sense::click(),
-                                    );
-                                    if selected && self.theme_picker.scroll {
-                                        resp.scroll_to_me(None);
-                                    }
-                                    paint_card(
-                                        ui,
-                                        rect,
-                                        it,
-                                        selected,
-                                        resp.hovered(),
-                                        it.theme.name == committed,
-                                        &t,
-                                    );
-                                    if resp.clicked() {
-                                        choose = Some(it.id.clone());
-                                    }
+                dialog_list(list_h).show(ui, |ui| {
+                    ui.spacing_mut().item_spacing = Vec2::splat(12.);
+                    let gap = 12.;
+                    let card_w = (ui.available_width() - gap * (cols as f32 - 1.)) / cols as f32;
+                    for chunk in shown.chunks(cols).enumerate().map(|(n, c)| (n, c.to_vec())) {
+                        let (n, chunk) = chunk;
+                        ui.horizontal(|ui| {
+                            for (k, idx) in chunk.iter().enumerate() {
+                                let row = n * cols + k;
+                                let it = &self.theme_picker.items[*idx];
+                                let selected = row == pos;
+                                let (rect, resp) =
+                                    ui.allocate_exact_size(Vec2::new(card_w, 142.), Sense::click());
+                                if selected && self.theme_picker.scroll {
+                                    resp.scroll_to_me(None);
                                 }
-                            });
-                        }
-                        if shown.is_empty() {
-                            ui.add_space(20.);
-                            ui.label(
-                                RichText::new("No theme matches.")
-                                    .size(13.)
-                                    .color(color(t.muted)),
-                            );
-                        }
-                    });
+                                paint_card(
+                                    ui,
+                                    rect,
+                                    it,
+                                    selected,
+                                    resp.hovered(),
+                                    it.theme.name == committed,
+                                    &t,
+                                );
+                                if resp.clicked() {
+                                    choose = Some(it.id.clone());
+                                }
+                            }
+                        });
+                    }
+                    if shown.is_empty() {
+                        ui.add_space(20.);
+                        ui.label(
+                            RichText::new("No theme matches.")
+                                .size(13.)
+                                .color(color(t.muted)),
+                        );
+                    }
+                });
                 ui.add_space(10.);
                 ui.label(
                     RichText::new("↑ ↓ ← → preview live   ·   Enter use it   ·   Esc cancel")

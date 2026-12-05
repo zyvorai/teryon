@@ -113,7 +113,7 @@ impl Desktop {
                                     |ui| {
                                         let close = ui.add(
                                             egui::Button::new(
-                                                RichText::new("✕").size(11.).color(color(t.muted)),
+                                                RichText::new("×").size(11.).color(color(t.muted)),
                                             )
                                             .frame(false),
                                         );

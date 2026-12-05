@@ -177,7 +177,7 @@ impl Desktop {
                     self.font_picker.scroll = true;
                 }
                 ui.add_space(12.);
-                egui::ScrollArea::vertical().max_height(list_h).show(ui, |ui| {
+                dialog_list(list_h).show(ui, |ui| {
                     ui.spacing_mut().item_spacing = Vec2::splat(12.);
                     let card_w = (ui.available_width() - 12. * (cols as f32 - 1.)) / cols as f32;
                     for (n, chunk) in shown.chunks(cols).enumerate() {

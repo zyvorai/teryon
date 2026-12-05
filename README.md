@@ -67,6 +67,25 @@ teryon setup      # guided first run: tools, SSH hosts, reachability, theme
 
 The notarized `TERYON-<version>.dmg` (macOS; Developer ID signed and notarized by Apple) is on the [releases page](https://github.com/zyvorai/teryon/releases), with its checksum in the `SHA256SUMS-*` file next to it. The 0.25.0 release has no `tar.gz` or `.pkg`; on Linux, build from source (below).
 
+To install on a Mac:
+
+1. Download the `.dmg` and its `SHA256SUMS-*` file into one folder and check it with `shasum -a 256 -c SHA256SUMS-macos-*`.
+2. Open the `.dmg` and drag **TERYON** to **Applications**, then open it. It starts with a local `default` workspace.
+3. Optional, to use `teryon` in a terminal: from a source checkout run `./scripts/install.sh /Applications/TERYON.app/Contents/MacOS/teryon`, and make sure `~/.local/bin` is on your `PATH`.
+
+To upgrade, quit TERYON, replace the app in Applications (and rerun the script above if you used it). The background daemon keeps your shells running on the old version until it is restarted: `teryon stop local` when no pane is running, or `teryon stop local --force`, which ends them.
+
+## Uninstall
+
+1. If you turned on **Launch at Login** in the menu bar item, turn it off and choose **Quit Menu Item**.
+2. Quit TERYON, then stop the daemon. This ends every shell it holds: `teryon stop local --force` (or `/Applications/TERYON.app/Contents/MacOS/teryon stop local --force`).
+3. Only if you ran `scripts/install-service.sh` on macOS: `launchctl bootout "gui/$(id -u)/dev.zyvor.teryon"` and `rm ~/Library/LaunchAgents/dev.zyvor.teryon.plist`. On Linux: `systemctl --user disable --now teryon.service` and `rm ~/.config/systemd/user/teryon.service`.
+4. Delete the app from Applications, and `~/.local/bin/teryon` if you installed it.
+5. To delete your data too (history, snippets, recent workspaces, settings): `rm -rf ~/.teryon ~/.config/teryon`.
+6. If you stored an Anthropic API key in the Keychain for **Ask AI**: `security delete-generic-password -s teryon-anthropic`.
+
+On a remote host that you deployed to, run steps 2 to 5 there.
+
 ## Build and try locally
 
 Requires Rust (the repository pins 1.94.0 via rust-toolchain.toml), macOS or Linux, and a UTF-8 terminal.

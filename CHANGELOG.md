@@ -1,4 +1,13 @@
 
+## Unreleased — take control and dialog fixes
+
+* Taking control back from another window no longer leaves typing broken ("input sequence gap" on every key).
+* The Settings, Shortcuts, Theme and Font dialogs show their whole list again instead of about one row.
+* Long messages in the corner no longer wrap into a one-word-wide column after a shorter one.
+* Close buttons and the Font button in those dialogs no longer show an empty box for a missing glyph.
+* `scripts/install-service.sh` says that a service is already installed before stopping anything.
+* README: install, upgrade and uninstall steps for the Mac app.
+
 ## Unreleased — workspace open elsewhere
 
 * macOS release builds notarize and staple the app before it goes into the DMG, so a first launch works offline.
