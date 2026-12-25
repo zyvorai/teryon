@@ -1,9 +1,6 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/social/teryon-banner-dark.png">
-  <img src="docs/social/teryon-banner-light.png" width="840" alt="Teryon: shells that outlive your connection. Persistent remote shells over plain OpenSSH.">
-</picture>
+<img src="docs/assets/hero.svg" width="100%" alt="Teryon: shells that outlive your connection. Persistent remote shells over plain OpenSSH.">
 
 [![Release](https://img.shields.io/github/v/release/zyvorai/teryon?label=release&color=0071e3)](https://github.com/zyvorai/teryon/releases)
 [![License: Zyvor Production Licence v2.0](https://img.shields.io/badge/license-Zyvor_Production_Licence_v2.0-0071e3)](LICENSE)
