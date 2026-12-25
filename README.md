@@ -9,7 +9,7 @@
 
 </div>
 
-Persistent remote shells over plain OpenSSH, with a TUI, a native desktop app, agent-aware panes, a file browser and an MCP server. Source-available.
+Persistent remote shells over plain OpenSSH, with a TUI, a native desktop app, agent-aware panes, a file browser and an MCP server.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/teryon-grid-dark.jpg">
@@ -78,6 +78,6 @@ On a remote host that you deployed to, run steps 2 to 5 there.
 **Free to evaluate** for 60 days on any number of nodes (not for production).\
 **Anything else** needs a paid order: [pricing](https://zyvor.dev/pricing) · sales@zyvor.dev
 
-Source-available under the [Zyvor Production Licence v2.0](LICENSE) with the
+Covered by the [Zyvor Production Licence v2.0](LICENSE) with the
 [Free Use Addendum](FREE-USE-ADDENDUM.md). Those files are the terms; this is a summary.
 Earlier releases keep the licence they shipped with.
