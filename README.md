@@ -2,6 +2,8 @@
 
 <img src="docs/assets/hero.svg" width="100%" alt="Teryon: shells that outlive your connection. Persistent remote shells over plain OpenSSH.">
 
+<p align="center"><b>Disconnect, sleep the laptop, come back: same shells, same processes.</b></p>
+
 [![Release](https://img.shields.io/github/v/release/zyvorai/teryon?label=release&color=0071e3)](https://github.com/zyvorai/teryon/releases)
 [![License: Zyvor Production Licence v2.0](https://img.shields.io/badge/license-Zyvor_Production_Licence_v2.0-0071e3)](LICENSE)
 
@@ -41,33 +43,73 @@ To upgrade, quit TERYON, replace the app in Applications. The background daemon 
 
 ## What you get
 
-| Feature | What it does |
-|---|---|
-| **Persistent** | Real PTYs on the host. Reattach to the same shells from any client. |
-| **Plain OpenSSH** | Your keys, ports, jump hosts and aliases. No new ports, no new accounts. |
-| **Native desktop** | A GPU window with pane trees, a command palette, a Finder-like file browser with a syntax-colored Quick Look, and Ports and Host health windows. |
-| **Built for agents** | Status chips for Claude Code, Codex, Gemini, aider, Cursor and OpenCode; Git worktrees; a sandbox; an MCP server. |
-| **A link that explains itself** | When the connection drops you see the real reason and the next step. |
-| **Themes** | Apple, Mac27, Tokyo Night, Catppuccin, Dracula, Nord and more, with a WezTerm export. |
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**Persistent**<br>
+Real PTYs on the host. Reattach to the same shells from any client.
+
+</td>
+<td width="50%" valign="top">
+
+**Plain OpenSSH**<br>
+Your keys, ports, jump hosts and aliases. No new ports, no new accounts.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**Native desktop**<br>
+A GPU window with pane trees, a command palette, a Finder-like file browser with a syntax-colored Quick Look, and Ports and Host health windows.
+
+</td>
+<td width="50%" valign="top">
+
+**Built for agents**<br>
+Status chips for Claude Code, Codex, Gemini, aider, Cursor and OpenCode; Git worktrees; a sandbox; an MCP server.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**A link that explains itself**<br>
+When the connection drops you see the real reason and the next step.
+
+</td>
+<td width="50%" valign="top">
+
+**Themes**<br>
+Apple, Mac27, Tokyo Night, Catppuccin, Dracula, Nord and more, with a WezTerm export.
+
+</td>
+</tr>
+</table>
 
 TERYON separates the life of your shell from the life of your connection. A per-user service on your Mac mini or Linux host owns the terminals; OpenSSH transports the interface. Disconnect, close the client, or put your laptop to sleep, then reconnect to the same live shells.
 
-## Uninstall
+## How it works
 
-1. If you turned on **Launch at Login** in the menu bar item, turn it off and choose **Quit Menu Item**.
-2. Quit TERYON, then stop the daemon. This ends every shell it holds: `teryon stop local --force` (or `/Applications/TERYON.app/Contents/MacOS/teryon stop local --force`).
-3. Only if you installed the background service on macOS: `launchctl bootout "gui/$(id -u)/dev.zyvor.teryon"` and `rm ~/Library/LaunchAgents/dev.zyvor.teryon.plist`. On Linux: `systemctl --user disable --now teryon.service` and `rm ~/.config/systemd/user/teryon.service`.
-4. Delete the app from Applications, and `~/.local/bin/teryon` if you installed it.
-5. To delete your data too (history, snippets, recent workspaces, settings): `rm -rf ~/.teryon ~/.config/teryon`.
-6. If you stored an Anthropic API key in the Keychain for **Ask AI**: `security delete-generic-password -s teryon-anthropic`.
-
-On a remote host that you deployed to, run steps 2 to 5 there.
+```mermaid
+flowchart LR
+  subgraph you["Where you are"]
+    T["TUI"]
+    A["desktop app"]
+  end
+  subgraph host["Mac mini or Linux host"]
+    S["teryon per-user service"] --> P["PTYs: shells,<br/>builds, agents"]
+  end
+  T -- OpenSSH --> S
+  A -- OpenSSH --> S
+```
 
 ## Documentation
 
 | Topic | Pages |
 |---|---|
-| Use | [Guide](docs/GUIDE.md) · [Mac mini walkthrough](docs/MAC-MINI.md) · [CLI and command palette](docs/CLI.md) |
+| Use | [Guide](docs/GUIDE.md) · [Uninstall](docs/UNINSTALL.md) · [Mac mini walkthrough](docs/MAC-MINI.md) · [CLI and command palette](docs/CLI.md) |
 | Features | [All features](docs/FEATURES.md) · [Desktop](docs/DESKTOP.md) · [Themes](docs/THEMES.md) |
 | Agents | [MCP](docs/MCP.md) · [AI](docs/AI.md) |
 | Project | [Changelog](CHANGELOG.md) · [Security model](SECURITY.md) · [Limitations](docs/LIMITATIONS.md) · [Client overview (PDF)](docs/TERYON-Client-Overview.pdf) |
