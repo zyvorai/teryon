@@ -142,7 +142,7 @@ terminal's font.
   Dragging selects even in programs that track the mouse (Claude Code, vim); only plain clicks and the
   wheel reach them. Set `drag_selects = false` to give the program your drags, and hold ⇧ to select then.
   Scrolled-back history can be dragged over too. Typing or scrolling clears a selection.
-* **Links**: ⌘-click opens plain-text `http(s)://` URLs and links programs mark with OSC 8 (`ls --hyperlink`,
+* **Links**: click (or ⌘-click; set `link_click = "cmd"` to require ⌘) opens plain-text `http(s)://` URLs and links programs mark with OSC 8 (`ls --hyperlink`,
   `eza --hyperlink`, `rg --hyperlink-format`, `delta`). Hovering an OSC 8 link shows where it really goes. Only `http`, `https` and
   `mailto` links open; `file:` and app links are ignored, because the text shown for a link is not its target.
 * **Scrollback**: scroll the wheel or trackpad (or ⇧⌘↑ / ⇧⌘↓, ⌘Home / ⌘End) in a normal-screen pane. The history
@@ -247,6 +247,11 @@ binding using `teryon config --keys`.
 | Option | Default | Meaning |
 |---|---|---|
 | `font_family` | SF Mono | Family or file name in the font folders, or an absolute path |
+| `font_fallback` | `[]` | Fonts tried, in order, for characters the terminal font lacks |
+| `secure_input` | `true` | Secure Keyboard Entry at password prompts (macOS) |
+| `quick_terminal` | off | System-wide key for the drop-down terminal, such as `"ctrl+grave"` (macOS) |
+| `quick_terminal_height` | 45 | Its height, percent of the screen |
+| `font_features` | none | OpenType switches per family (`"ss01"`, `"-liga"`), `*` for all |
 | `font_size`, `line_height`, `padding` | 13, 1.45, 8 | Terminal text metrics |
 | `pane_inset` | 10 | Space around the pane cards; 0 runs panes edge to edge |
 | `cursor_style`, `cursor_blink` | block, true | Cursor shape (blinks with an eased fade) |
@@ -317,18 +322,46 @@ role of ⌘ (so ⇧ variants are not available there).
 Palette-only actions: next/previous/random theme, switch between a theme's light and dark variant, layouts,
 rename, copy visible screen, offline draft, always on top.
 
+## macOS integration
+
+* **Secure Keyboard Entry** turns on while the focused pane reads a password (echo off, line editing on) and the window has the keyboard, and a padlock shows in the pane. It works for panes of a remote workspace too, but not for a prompt behind an `ssh` typed inside a pane, whose terminal looks raw from here. `secure_input = false` turns the automatic switch off; **Toggle Secure Keyboard Entry** in the palette forces it on.
+* **Quick terminal**: set `quick_terminal = "ctrl+grave"` and that key drops a terminal down from the top of the screen, from any app; press it again, or click elsewhere, to hide it. It is a second TERYON process on the workspace `quick`, started by the app and left running when the app quits (⌘Q in it quits it).
+* **New window** (⌘N) opens another window on its own workspace.
+* **Proxy icon**: with a title bar (`chrome = "full"` or the default), a local pane's folder shows as the window's proxy icon.
+* **Quick Look** (⌘Y): select a file name to preview it, or a word to look it up in Dictionary.
+* **AppleScript** (the bundled app): `list panes`, `input text "make\r" to pane 1` and `new pane`. macOS asks before one app may control another.
+
+  ```applescript
+  tell application "TERYON"
+      input text "uptime" & return
+  end tell
+  ```
+
+## Themes and text
+
+* **Themes**: the 23 built-in ones, your own, and 319 schemes from the [iTerm2 color scheme collection](https://github.com/mbadolato/iTerm2-Color-Schemes), searchable in the picker (⌘⇧T). Only schemes whose source repository has a permissive licence are bundled; `teryon themes --credits` lists them. The interface colors of those are derived from the scheme, as for an imported one.
+* **Color emoji and fallback fonts**: characters the terminal font lacks come from `font_fallback` and then the system's fonts.
+* **Italics** use the font's italic file when it is found beside it, and are slanted otherwise.
+* **Ligatures** follow the font (SF Mono has none; JetBrains Mono, Fira Code and others do). The one under the cursor is shown as typed. OpenType switches go per family, `*` for all:
+
+  ```toml
+  [desktop.font_features]
+  "*" = ["-liga", "-calt"]          # no ligatures
+  "JetBrainsMono Nerd Font" = ["ss01"]
+  ```
+* **Emoji sequences** (flags, skin tones, families) take one two-column cell, as programs that use mode 2027 expect. `CSI ? 2027 l` turns that off for a program that counts each part.
+
 ## What it does not do
 
-* Font ligatures and complex text shaping (the renderer lays glyphs out one by one).
+* Right-to-left and other complex scripts across cells: shaping is per cell, plus ligatures of ASCII symbols.
 * Window background blur uses a private macOS call and may stop working in a future macOS release.
-* The kitty graphics protocol, and the parts of the kitty keyboard protocol beyond "disambiguate escape codes"
-  (key release events, all keys as escapes, associated text). Programs can ask for the flag with `CSI > 1 u`;
-  Esc and Ctrl/Alt combinations then arrive as `CSI code ; mods u`. Other flags are accepted and not reported
-  back, so a program never expects something that is not sent. A program that dies without popping its flags
-  leaves them on, except full-screen (alternate screen) programs, whose flags go when the screen is left.
+* Kitty graphics cropping, z-order, relative placements and frame composition. In the Kitty keyboard protocol
+  the modifier keys on their own, the keypad as separate keys and the Caps/Num Lock bits are not reported,
+  because the window toolkit does not deliver them. A program that dies without popping its flags leaves
+  them on, except full-screen (alternate screen) programs, whose flags go when the screen is left.
 * Shell-integration features such as jumping between prompts (TERYON does not inject into your shell).
-* Native macOS tabs (TERYON has its own tabs) and a global-hotkey dropdown window (a GUI toolkit cannot
-  register global shortcuts).
+* Native macOS tabs (TERYON has its own tabs; **New window** opens a separate process, which macOS cannot
+  merge into one tabbed window).
 
 
 ## Polish
@@ -339,4 +372,4 @@ rename, copy visible screen, offline draft, always on top.
 * **Scrolling back** glides to the new position instead of jumping a line at a time.
 * **Themes** cross-fade over a quarter second whenever they change. `carbon` (neutral dark) and `tokyo-night-day` are new built-ins.
 * **Inline images**: programs that print iTerm2 images (`imgcat`, `OSC 1337 ; File=inline=1`) show them in the pane. The daemon reserves the rows, keeps up to 64 MB of images per pane, and clearing the screen removes them. PNG and JPEG are drawn; other formats leave blank space. Images do not show inside full-screen programs or in the scrollback text view.
-  The **Kitty graphics protocol** (`kitten icat`, `chafa -f kitty`, `timg -p kitty`) works the same way, for a subset: PNG and raw RGB/RGBA sent directly in chunks, transmit/display/put/query/delete (`a=t|T|p|q|d`), `c`/`r` sizing, `C=1`, and replies to the program (so its detection query succeeds). Files and shared memory (`t=f|s`), zlib (`o=z`), animation, cropping, z-order and Unicode placeholders are answered with an error, so tools that offer a fallback use it. A daemon started before the upgrade needs `teryon stop --force`.
+  The **Kitty graphics protocol** (`kitten icat`, `chafa -f kitty`, `timg -p kitty`) works the same way, for a subset: PNG and raw RGB/RGBA, optionally zlib-compressed, sent directly in chunks, in a file in a temporary directory, or in shared memory; transmit/display/put/query/delete (`a=t|T|p|q|d`), `c`/`r` sizing, `C=1`, and replies to the program (so its detection query succeeds). Files outside temporary directories are refused, and a file is deleted only if its name contains `tty-graphics-protocol`, because any text printed in a pane can ask. **Unicode placeholders** (`U=1`, character U+10EEEE) show the picture wherever the program prints them, including full-screen programs and through `tmux`; the terminal UI leaves those cells blank. **Animation** (`a=f` frames, `a=a` control) plays in the desktop app; an animation needing more than 128 MB of pixels shows its still picture. Composing frames (`a=c`), cropping, z-order, relative placements and image numbers (`I`) are not supported. A daemon started before the upgrade needs `teryon stop --force`.

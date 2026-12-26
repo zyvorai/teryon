@@ -1,20 +1,23 @@
 
-## Unreleased — take control and dialog fixes
+## 0.26.0 — 2026-12-26
 
+Restart the daemon (`teryon stop --force`, which ends its shells) after updating.
+
+* Synchronized output (mode 2026), light/dark and color reports (2031, OSC 10/11), all five Kitty keyboard flags.
+* Kitty graphics from files, shared memory and zlib, with animation and Unicode placeholders.
+* Emoji clusters take one cell (mode 2027); color emoji, fallback fonts, italics and ligatures with per-font feature switches. A configured `font_family` now applies on macOS.
+* 319 more themes, each from a permissively licensed source (`teryon themes --credits`).
+* macOS: Secure Keyboard Entry at password prompts, a quick terminal on a global key, ⌘N windows, a proxy icon, Quick Look (⌘Y) and AppleScript.
+* New look: graphite-and-silver Carbon by default, see-through with blur and glitter; a native macOS toolbar; tabs along the bottom. Host stats and the status line are off by default (`show_stats`, `status_line`).
+* ⌘T opens a tab at once. A click opens a link (`link_click = "cmd"` for the old way).
 * Taking control back from another window no longer leaves typing broken ("input sequence gap" on every key).
 * The Settings, Shortcuts, Theme and Font dialogs show their whole list again instead of about one row.
 * Long messages in the corner no longer wrap into a one-word-wide column after a shorter one.
 * Close buttons and the Font button in those dialogs no longer show an empty box for a missing glyph.
 * `scripts/install-service.sh` says that a service is already installed before stopping anything.
 * README: install, upgrade and uninstall steps for the Mac app.
-
-## Unreleased — workspace open elsewhere
-
 * macOS release builds notarize and staple the app before it goes into the DMG, so a first launch works offline.
 * The desktop app no longer says "Can't reach" a host, or suggests reinstalling TERYON there, when another window or client controls the workspace. It says so and offers **Take control**.
-
-## Unreleased — history stats, recording tools
-
 * `teryon hist stats` (most-used commands, success rate, busiest hours and weekdays, `--json`) and `teryon hist prune` (`--older-than`, `--dedupe`, `--dry-run`); MCP tool `history_stats` (command names only).
 * `teryon cast compact` shortens long pauses inside a recording; `teryon cast redact` makes a shareable copy (secrets replaced, clipboard/title sequences and typed input dropped).
 * `teryon ssh-audit --fail-on warn|info` for CI use.

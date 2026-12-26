@@ -18,12 +18,17 @@ destination = "susant@mini.local"
 # app runs, and `teryon config --check` validates it.
 # [desktop]
 # font_family = "JetBrains Mono"   # family/file name in the font folders, or an absolute path
+# font_fallback = ["Noto Sans JP"] # tried, in order, for characters that font lacks
+# font_features = { "*" = ["-liga", "-calt"] }  # OpenType switches per family; these turn ligatures off
 # font_size = 13.0
 # line_height = 1.45
 # padding = 8.0
 # padding_x = 8.0                  # left and right; also padding_top and padding_bottom (default: padding)
 # pane_inset = 10.0                # space around the panes; 0 runs them edge to edge
 # chrome = "none"                 # full | none: "none" is only the terminal, no title bar or tab strip
+# secure_input = true             # Secure Keyboard Entry at password prompts (macOS)
+# quick_terminal = "ctrl+grave"   # a system-wide key for a drop-down terminal (macOS)
+# quick_terminal_height = 45      # percent of the screen
 # text_gamma = 0.55               # 0.3 heavy .. 1.0 thin; try 0.42 for a WezTerm-like weight
 # cursor_color = "#D97757"   # default: orange
 # window_blur = 40                 # blur behind a transparent window (macOS)

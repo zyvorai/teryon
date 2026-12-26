@@ -61,7 +61,8 @@ Run `teryon --help` or `teryon COMMAND --help` for the authoritative flags.
 | `completions SHELL` | Shell completion script (bash, zsh, fish, elvish, powershell) |
 | `about` | Banner, version and active theme |
 | `config [--check] [--keys]` | Show or validate the `[desktop]` configuration, or list key bindings |
-| `themes --preview` | Show built-in palettes |
+| `themes --preview` | Show every theme's palette |
+| `themes --credits` | Who made the bundled color schemes, and their licenses |
 | `themes --import FILE [--as NAME] [--force]` | Convert an iTerm2, Alacritty, Ghostty or Kitty color scheme to a TERYON theme in `~/.config/teryon/themes/` |
 | `themes --export wezterm NAME` | Print a WezTerm `config.colors` block for a theme |
 | `init` | Create config; never overwrite |

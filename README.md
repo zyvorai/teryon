@@ -82,7 +82,7 @@ When the connection drops you see the real reason and the next step.
 <td width="50%" valign="top">
 
 **Themes**<br>
-Apple, Mac27, Tokyo Night, Catppuccin, Dracula, Nord and more, with a WezTerm export.
+342 built in, from Carbon and Mac27 to Tokyo Night, Catppuccin, Dracula and Nord, with a WezTerm export.
 
 </td>
 </tr>
